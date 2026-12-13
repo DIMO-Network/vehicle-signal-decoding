@@ -54,3 +54,12 @@ tolerations: []
 affinity: {}
 podDisruptionBudget:
   minAvailable: 1
+
+# Public entry on the shared Gateway (templates/httproute.yaml); the Ingress stays until the switch.
+route:
+  enabled: true
+  hostnames:
+  - vehicle-signal-decoding.dimo.zone
+  paths:
+  - path: /
+    type: PathPrefix
