@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/vehicle-signal-decoding
   pullPolicy: IfNotPresent
-  tag: d06ad81
+  tag: f86e133
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
