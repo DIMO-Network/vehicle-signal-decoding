@@ -75,19 +75,6 @@ ports:
   - name: grpc
     containerPort: 8086
     protocol: TCP
-ingress:
-  enabled: true
-  className: nginx
-  annotations:
-    nginx.ingress.kubernetes.io/auth-tls-secret: ingress/cf-origin-ca
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    external-dns.alpha.kubernetes.io/hostname: vehicle-signal-decoding.dev.dimo.zone
-  hosts:
-    - host: vehicle-signal-decoding.dev.dimo.zone
-      paths:
-        - path: /
-          pathType: ImplementationSpecific
-  tls: []
 resources:
   limits:
     cpu: 250m
