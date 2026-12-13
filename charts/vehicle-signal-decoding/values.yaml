@@ -81,7 +81,6 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/auth-tls-secret: ingress/cf-origin-ca
     nginx.ingress.kubernetes.io/auth-tls-verify-client: 'on'
-    nginx.ingress.kubernetes.io/limit-rps: '20'
     external-dns.alpha.kubernetes.io/hostname: vehicle-signal-decoding.dev.dimo.zone
   hosts:
     - host: vehicle-signal-decoding.dev.dimo.zone
