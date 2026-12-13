@@ -26,7 +26,7 @@ spec:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
             command: ['/bin/sh']
-            args: ['-c', '/vehicle-signal-decoding smartcar-sync && /vehicle-signal-decoding search-sync-dds && /vehicle-signal-decoding populate-device-features && /vehicle-signal-decoding nhtsa-sync-recalls; CODE=$?; echo "smart-car-sync and search-sync-dds completed"; wget -q --post-data "hello=shutdown" http://localhost:4191/shutdown; exit $CODE;']
+            args: ['-c', '/vehicle-signal-decoding smartcar-sync && /vehicle-signal-decoding search-sync-dds && /vehicle-signal-decoding populate-device-features && /vehicle-signal-decoding nhtsa-sync-recalls; CODE=$?; echo "smart-car-sync and search-sync-dds completed"; exit $CODE;']
             envFrom:
             - configMapRef:
                 name: {{ include "vehicle-signal-decoding.fullname" . }}-config
