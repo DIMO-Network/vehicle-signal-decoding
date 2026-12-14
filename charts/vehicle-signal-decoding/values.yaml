@@ -104,3 +104,5 @@ route:
   paths:
     - path: /
       type: PathPrefix
+# dev has no candumps bucket or SM credentials (dev/candumps/s3/*), so skip them
+candumpsS3Credentials: false
