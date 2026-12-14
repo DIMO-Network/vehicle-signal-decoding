@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/vehicle-signal-decoding
   pullPolicy: IfNotPresent
-  tag: 06702a2
+  tag: 4efa62f
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -104,5 +104,4 @@ route:
   paths:
     - path: /
       type: PathPrefix
-# dev has no candumps bucket or SM credentials (dev/candumps/s3/*), so skip them
 candumpsS3Credentials: false
