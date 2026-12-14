@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: dimozone/vehicle-signal-decoding
   pullPolicy: IfNotPresent
-  tag: 22e629f
+  tag: 06702a2
 cronJob:
   enabled: false
   schedule: 0 0 * * 0
@@ -41,12 +41,10 @@ tolerations: []
 affinity: {}
 podDisruptionBudget:
   minAvailable: 1
-
-# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   enabled: true
   hostnames:
-  - vehicle-signal-decoding.dimo.zone
+    - vehicle-signal-decoding.dimo.zone
   paths:
-  - path: /
-    type: PathPrefix
+    - path: /
+      type: PathPrefix
