@@ -48,3 +48,5 @@ route:
   paths:
     - path: /
       type: PathPrefix
+# pull candumps S3 credentials from SM (prod/candumps/s3/*)
+candumpsS3Credentials: true
