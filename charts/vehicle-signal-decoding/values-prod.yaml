@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: dimozone/vehicle-signal-decoding
   pullPolicy: IfNotPresent
-  tag: 06702a2
+  tag: 7ec5a9b
 cronJob:
   enabled: false
   schedule: 0 0 * * 0
@@ -48,5 +48,4 @@ route:
   paths:
     - path: /
       type: PathPrefix
-# pull candumps S3 credentials from SM (prod/candumps/s3/*)
 candumpsS3Credentials: true
