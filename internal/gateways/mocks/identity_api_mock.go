@@ -21,6 +21,7 @@ import (
 type MockIdentityAPI struct {
 	ctrl     *gomock.Controller
 	recorder *MockIdentityAPIMockRecorder
+	isgomock struct{}
 }
 
 // MockIdentityAPIMockRecorder is the mock recorder for MockIdentityAPI.
@@ -55,21 +56,6 @@ func (mr *MockIdentityAPIMockRecorder) GetDefinitionByID(definitionID any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDefinitionByID", reflect.TypeOf((*MockIdentityAPI)(nil).GetDefinitionByID), definitionID)
 }
 
-// GetVehicleByDeviceAddr mocks base method.
-func (m *MockIdentityAPI) GetVehicleByDeviceAddr(ethAddress common.Address) (*gateways.VehicleInfo, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetVehicleByDeviceAddr", ethAddress)
-	ret0, _ := ret[0].(*gateways.VehicleInfo)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetVehicleByDeviceAddr indicates an expected call of GetVehicleByDeviceAddr.
-func (mr *MockIdentityAPIMockRecorder) GetVehicleByDeviceAddr(ethAddress any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVehicleByDeviceAddr", reflect.TypeOf((*MockIdentityAPI)(nil).GetVehicleByDeviceAddr), ethAddress)
-}
-
 // GetDeviceByAddress mocks base method.
 func (m *MockIdentityAPI) GetDeviceByAddress(ethAddress common.Address) (*gateways.DeviceByAddress, error) {
 	m.ctrl.T.Helper()
@@ -83,4 +69,34 @@ func (m *MockIdentityAPI) GetDeviceByAddress(ethAddress common.Address) (*gatewa
 func (mr *MockIdentityAPIMockRecorder) GetDeviceByAddress(ethAddress any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDeviceByAddress", reflect.TypeOf((*MockIdentityAPI)(nil).GetDeviceByAddress), ethAddress)
+}
+
+// GetDeviceOwners mocks base method.
+func (m *MockIdentityAPI) GetDeviceOwners(ethAddress common.Address) (*gateways.DeviceOwners, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDeviceOwners", ethAddress)
+	ret0, _ := ret[0].(*gateways.DeviceOwners)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDeviceOwners indicates an expected call of GetDeviceOwners.
+func (mr *MockIdentityAPIMockRecorder) GetDeviceOwners(ethAddress any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDeviceOwners", reflect.TypeOf((*MockIdentityAPI)(nil).GetDeviceOwners), ethAddress)
+}
+
+// GetVehicleByDeviceAddr mocks base method.
+func (m *MockIdentityAPI) GetVehicleByDeviceAddr(ethAddress common.Address) (*gateways.VehicleInfo, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetVehicleByDeviceAddr", ethAddress)
+	ret0, _ := ret[0].(*gateways.VehicleInfo)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetVehicleByDeviceAddr indicates an expected call of GetVehicleByDeviceAddr.
+func (mr *MockIdentityAPIMockRecorder) GetVehicleByDeviceAddr(ethAddress any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVehicleByDeviceAddr", reflect.TypeOf((*MockIdentityAPI)(nil).GetVehicleByDeviceAddr), ethAddress)
 }

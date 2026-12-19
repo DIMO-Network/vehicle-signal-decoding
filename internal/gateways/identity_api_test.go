@@ -10,8 +10,10 @@ import (
 	sharedhttp "github.com/DIMO-Network/shared/pkg/http"
 
 	"github.com/DIMO-Network/vehicle-signal-decoding/internal/config"
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestGetDefinitionByID(t *testing.T) {
@@ -93,4 +95,40 @@ func (c mockHTTPClient) ExecuteRequestWithAuth(path, method string, body []byte,
 
 func (c mockHTTPClient) GraphQLQuery(_ string, _ string, _ interface{}) error {
 	return nil
+}
+
+func TestGetDeviceOwners(t *testing.T) {
+	logger := zerolog.Nop()
+	settings := &config.Settings{IdentityAPIURL: "http://identity.local/query"}
+	respond := func(body string) sharedhttp.ClientWrapper {
+		return mockHTTPClient(func(_ *http.Request) *http.Response {
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewBufferString(body))}
+		})
+	}
+	device := common.HexToAddress("0x5BBd48308002404dF491f37Db12594B78CBd6c69")
+
+	t.Run("paired", func(t *testing.T) {
+		svc := NewIdentityAPIService(&logger, settings, respond(`{"data":{"aftermarketDevice":{"tokenId":40668,
+			"owner":"0x1111111111111111111111111111111111111111",
+			"vehicle":{"tokenId":194793,"owner":"0x2222222222222222222222222222222222222222"}}}}`))
+		got, err := svc.GetDeviceOwners(device)
+		require.NoError(t, err)
+		assert.Equal(t, common.HexToAddress("0x1111111111111111111111111111111111111111"), got.DeviceOwner)
+		require.NotNil(t, got.VehicleOwner)
+		assert.Equal(t, common.HexToAddress("0x2222222222222222222222222222222222222222"), *got.VehicleOwner)
+	})
+
+	t.Run("unpaired", func(t *testing.T) {
+		svc := NewIdentityAPIService(&logger, settings, respond(`{"data":{"aftermarketDevice":{"tokenId":40668,
+			"owner":"0x1111111111111111111111111111111111111111","vehicle":null}}}`))
+		got, err := svc.GetDeviceOwners(device)
+		require.NoError(t, err)
+		assert.Nil(t, got.VehicleOwner)
+	})
+
+	t.Run("unknown device", func(t *testing.T) {
+		svc := NewIdentityAPIService(&logger, settings, respond(`{"errors":[{"message":"No aftermarket device matches the given filter.","path":["aftermarketDevice"]}],"data":null}`))
+		_, err := svc.GetDeviceOwners(device)
+		assert.ErrorIs(t, err, ErrNotFound)
+	})
 }

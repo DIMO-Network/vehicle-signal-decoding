@@ -22,6 +22,7 @@ type IdentityAPI interface {
 	GetVehicleByDeviceAddr(ethAddress common.Address) (*VehicleInfo, error)
 	GetDeviceByAddress(ethAddress common.Address) (*DeviceByAddress, error)
 	GetDefinitionByID(definitionID string) (*DeviceDefinition, error)
+	GetDeviceOwners(ethAddress common.Address) (*DeviceOwners, error)
 }
 
 type identityAPIService struct {
@@ -142,6 +143,46 @@ func (i *identityAPIService) GetDeviceByAddress(deviceEthAddr common.Address) (*
 	return out, nil
 }
 
+// GetDeviceOwners returns the owner of the aftermarket device with the given address and, when the device is
+// paired, the owner of its vehicle. It returns ErrNotFound when identity-api has no such device.
+func (i *identityAPIService) GetDeviceOwners(deviceEthAddr common.Address) (*DeviceOwners, error) {
+	graphqlQuery := `{
+        aftermarketDevice(by: {address: "` + deviceEthAddr.Hex() + `"}) {
+			tokenId
+			owner
+			vehicle {
+				tokenId
+				owner
+			}
+		}
+	}`
+	var wrapper struct {
+		Data struct {
+			AftermarketDevice *struct {
+				TokenID int    `json:"tokenId"`
+				Owner   string `json:"owner"`
+				Vehicle *struct {
+					TokenID uint64 `json:"tokenId"`
+					Owner   string `json:"owner"`
+				} `json:"vehicle"`
+			} `json:"aftermarketDevice"`
+		} `json:"data"`
+	}
+	if err := i.fetchWithQuery(graphqlQuery, &wrapper); err != nil {
+		return nil, err
+	}
+	ad := wrapper.Data.AftermarketDevice
+	if ad == nil || ad.TokenID == 0 || !common.IsHexAddress(ad.Owner) {
+		return nil, ErrNotFound
+	}
+	out := &DeviceOwners{DeviceOwner: common.HexToAddress(ad.Owner)}
+	if ad.Vehicle != nil && ad.Vehicle.TokenID != 0 && common.IsHexAddress(ad.Vehicle.Owner) {
+		vehicleOwner := common.HexToAddress(ad.Vehicle.Owner)
+		out.VehicleOwner = &vehicleOwner
+	}
+	return out, nil
+}
+
 func (i *identityAPIService) fetchWithQuery(query string, result interface{}) error {
 	// GraphQL request
 	requestPayload := GraphQLRequest{Query: query}
@@ -220,6 +261,13 @@ type DeviceByAddress struct {
 	DefinitionID        string
 	ManufacturerTokenID uint64
 	CANProtocol         string
+}
+
+// DeviceOwners holds who may act for an aftermarket device: its owner, and the owner of the vehicle it is paired
+// with (nil when unpaired).
+type DeviceOwners struct {
+	DeviceOwner  common.Address
+	VehicleOwner *common.Address
 }
 
 type GraphQLRequest struct {
