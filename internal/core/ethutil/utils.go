@@ -1,20 +1,15 @@
 package ethutil
 
 import (
-	"encoding/hex"
 	"fmt"
+
+	"github.com/ethereum/go-ethereum/common"
 )
 
+// ResolveEtherumAddressFromString parses a hex Ethereum address, with or without the 0x prefix, into its 20 bytes.
 func ResolveEtherumAddressFromString(etherumAddress string) ([]byte, error) {
-	var ethAddr string
-	if len(etherumAddress) > 2 && etherumAddress[:2] == "0x" {
-		ethAddr = ethAddr[2:]
+	if !common.IsHexAddress(etherumAddress) {
+		return nil, fmt.Errorf("invalid ethereum address: %q", etherumAddress)
 	}
-
-	ethAddrBytes, err := hex.DecodeString(ethAddr)
-	if err != nil {
-		return nil, fmt.Errorf("invalid ethereum address: %w", err)
-	}
-
-	return ethAddrBytes, nil
+	return common.HexToAddress(etherumAddress).Bytes(), nil
 }

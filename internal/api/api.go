@@ -176,8 +176,9 @@ func startWebAPI(logger zerolog.Logger, settings *config.Settings, database db.S
 		return c.Next()
 	}
 
-	// Jwt authentication
-	v1.Patch("/device-config/eth-addr/:ethAddr/status", jwtAuth, deviceConfigController.PatchConfigStatusByEthAddr)
+	// Jwt authentication: the caller's wallet must own the device or its paired vehicle
+	deviceOwnerAuth := NewDeviceOwnerMiddleware(identityAPI, &logger)
+	v1.Patch("/device-config/eth-addr/:ethAddr/status", jwtAuth, deviceOwnerAuth, deviceConfigController.PatchConfigStatusByEthAddr)
 
 	// Signature authentication
 	v1.Patch("/device-config/eth-addr/:ethAddr/hw/status", etherSigAuth, deviceConfigController.PatchHwConfigStatusByEthAddr)

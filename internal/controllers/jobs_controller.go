@@ -123,8 +123,15 @@ func (d *JobsController) GetJobsPendingFromEthAddr(c *fiber.Ctx) error {
 func (d *JobsController) PatchJobsFromEthAddr(c *fiber.Ctx) error {
 	id := c.Params("jobId")
 	status := c.Params("status")
+	ethAddr := c.Params("ethAddr")
 
-	job, err := models.Jobs(models.JobWhere.ID.EQ(id)).One(c.Context(), d.db)
+	ethAddrBytes, err := ethutil.ResolveEtherumAddressFromString(ethAddr)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"error": fmt.Sprintf("invalid ethereum address: %s", ethAddr)})
+	}
+
+	// scope to the signing device, so one device cannot change another device's job
+	job, err := models.Jobs(models.JobWhere.ID.EQ(id), models.JobWhere.DeviceEthereumAddress.EQ(ethAddrBytes)).One(c.Context(), d.db)
 	if err != nil {
 		if !errors.Is(err, sql.ErrNoRows) {
 			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Failed to get job"})
