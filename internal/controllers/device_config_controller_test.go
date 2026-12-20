@@ -834,3 +834,7 @@ func (m mockHTTPClientFwVersion) ExecuteRequestWithAuth(path, method string, bod
 func (m mockHTTPClientFwVersion) GraphQLQuery(_ string, _ string, _ interface{}) error {
 	return nil
 }
+
+func (m mockHTTPClientFwVersion) GraphQLQueryRaw(_ string, _ string) ([]byte, error) {
+	return nil, nil
+}

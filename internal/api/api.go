@@ -30,6 +30,7 @@ import (
 	"github.com/DIMO-Network/vehicle-signal-decoding/internal/controllers"
 	"github.com/DIMO-Network/vehicle-signal-decoding/internal/core/services"
 
+	"github.com/DIMO-Network/server-garage/pkg/fibercommon"
 	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/DIMO-Network/shared/pkg/middleware/metrics"
 	"github.com/DIMO-Network/vehicle-signal-decoding/internal/config"
@@ -78,6 +79,7 @@ func startMonitoringServer(logger zerolog.Logger, settings *config.Settings) {
 		},
 		DisableStartupMessage: true,
 	})
+	monApp.Use(fibercommon.DecompressionLimit(0))
 	monApp.Get("/health", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).SendString("healthy")
 	})
@@ -93,12 +95,9 @@ func startMonitoringServer(logger zerolog.Logger, settings *config.Settings) {
 	logger.Info().Str("port", settings.MonitoringPort).Msg("started monitoring web server.")
 }
 
-func startWebAPI(logger zerolog.Logger, settings *config.Settings, database db.Store, conns *grpcServiceConnections) *fiber.App {
-	deviceDefsvc := services.NewDeviceDefinitionsService(conns.definitionsAPIConn)
-
-	identityAPI := gateways.NewIdentityAPIService(&logger, settings, nil)
-	deviceTemplatesvc := services.NewDeviceTemplateService(database.DBS().Writer.DB, logger, settings, identityAPI)
-
+// newWebApp creates the API fiber app with its base middleware. DecompressionLimit
+// is registered first, before anything that reads the body (e.g. etherSigAuth).
+func newWebApp(logger zerolog.Logger) *fiber.App {
 	app := fiber.New(fiber.Config{
 		ErrorHandler: func(c *fiber.Ctx, err error) error {
 			return ErrorHandler(c, err, logger)
@@ -107,6 +106,26 @@ func startWebAPI(logger zerolog.Logger, settings *config.Settings, database db.S
 		ReadBufferSize:        16000,
 	})
 
+	app.Use(fibercommon.DecompressionLimit(0))
+	app.Use(metrics.HTTPMetricsMiddleware)
+	app.Use(fiberrecover.New(fiberrecover.Config{
+		Next:              nil,
+		EnableStackTrace:  true,
+		StackTraceHandler: nil,
+	}))
+	app.Use(cors.New())
+
+	return app
+}
+
+func startWebAPI(logger zerolog.Logger, settings *config.Settings, database db.Store, conns *grpcServiceConnections) *fiber.App {
+	deviceDefsvc := services.NewDeviceDefinitionsService(conns.definitionsAPIConn)
+
+	identityAPI := gateways.NewIdentityAPIService(&logger, settings, nil)
+	deviceTemplatesvc := services.NewDeviceTemplateService(database.DBS().Writer.DB, logger, settings, identityAPI)
+
+	app := newWebApp(logger)
+
 	jwtAuth := jwtware.New(jwtware.Config{
 		JWKSetURLs: []string{settings.JwtKeySetURL},
 		ErrorHandler: func(_ *fiber.Ctx, err error) error {
@@ -114,14 +133,6 @@ func startWebAPI(logger zerolog.Logger, settings *config.Settings, database db.S
 		},
 	})
 
-	app.Use(metrics.HTTPMetricsMiddleware)
-
-	app.Use(fiberrecover.New(fiberrecover.Config{
-		Next:              nil,
-		EnableStackTrace:  true,
-		StackTraceHandler: nil,
-	}))
-	app.Use(cors.New())
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusOK).SendString("healthy")
 	})
