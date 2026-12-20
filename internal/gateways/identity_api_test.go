@@ -97,6 +97,10 @@ func (c mockHTTPClient) GraphQLQuery(_ string, _ string, _ interface{}) error {
 	return nil
 }
 
+func (c mockHTTPClient) GraphQLQueryRaw(_ string, _ string) ([]byte, error) {
+	return nil, nil
+}
+
 func TestGetDeviceOwners(t *testing.T) {
 	logger := zerolog.Nop()
 	settings := &config.Settings{IdentityAPIURL: "http://identity.local/query"}
