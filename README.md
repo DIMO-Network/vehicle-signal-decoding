@@ -1,5 +1,10 @@
 # vehicle-signal-decoding
 
+> **Not deployed since 2026-12-25.** A Cloudflare Worker, `vehicle-signal-decoding-worker` in DIMO-Network/decoding-profiles,
+> answers `vehicle-signal-decoding.dimo.zone` with the same paths. The configuration files moved there too: change them
+> there, not in this service's database. The status of Macaron devices is kept in DIMO by dimo-app-backend.
+> The code and the chart stay here for reference.
+
 Api for managing vehicle signal decoding on the DIMO platform.
 
 There must be at least one 'default' template per powertrain and protocol combo. Default templates are those where their name 
